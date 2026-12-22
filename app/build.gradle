@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 固定签名：keystore/release.jks 存在时用它签，保证以后每次编出来的 APK 都能直接覆盖安装（记录不丢）
+def ksFile = rootProject.file('keystore/release.jks')
+def ksExists = ksFile.exists()
+def lp = new Properties()
+def lpFile = rootProject.file('local.properties')
+if (lpFile.exists()) { lpFile.withInputStream { lp.load(it) } }
+def ksPass  = lp.getProperty('KS_PASS')  ?: 'liting2027'
+def keyPass = lp.getProperty('KEY_PASS') ?: 'liting2027'
+
+android {
+    namespace 'com.kongtiao.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kongtiao.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 528
+        versionName "1.18.204"
+    }
+
+    signingConfigs {
+        if (ksExists) {
+            fixed {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'liting'
+                keyPassword keyPass
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ksExists) signingConfig signingConfigs.fixed
+        }
+        release {
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ksExists) signingConfig signingConfigs.fixed
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
